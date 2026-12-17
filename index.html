@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generative World Chronology</title>
+<meta name="description" content="Explore evolving scenes from sparse photographs. Choose when to visit and where to look.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="#top" class="word"><i></i> World Chronology</a><nav><a href="#demo">Demo</a><a href="#method">Method</a><a href="#benchmark">Benchmark</a><a href="https://github.com/ZhongtaoWang/GenerativeWorldChronology">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero"><h1>Generative World <em>Chronology</em></h1><div class="byline"><div><a href="https://openreview.net/profile?id=~Zhongtao_Wang1">Zhongtao Wang<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Qingtian_Zhu1">Qingtian Zhu<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Kaiwen_Gao1">Kaiwen Gao<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Huishan_Au1">Huishan Au<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Xizhe_Cao2">Xizhe Cao<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Hao_Zhou25">Hao Zhou<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Yisong_Chen1">Yisong Chen<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Meng_GAI1">Meng Gai<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Fei_Zhu5">Fei Zhu<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Sheng_Li9">Sheng Li<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Guoping_Wang1">Guoping Wang<sup>1</sup></a></div>
+<p style="margin:12px auto"><sup>1</sup> Peking University &emsp; <sup>2</sup> The University of Tokyo</p>
+</div>
+<p>Explore a changing world from a handful of photographs. <br>Choose a moment in time and move the camera independently.</p></section>
+<section id="demo" aria-label="Video demonstration">
+<video controls playsinline preload="metadata" poster="assets/scene23.jpg" src="assets/demo.mp4" aria-label="Camera motion and time control in six examples"></video>
+<div class="chapters">
+<button data-t="8"><img src="assets/scene8.jpg" alt="">00:08 · Building site</button>
+<button data-t="23"><img src="assets/scene23.jpg" alt="">00:23 · 5Pointz</button>
+<button data-t="35"><img src="assets/scene35.jpg" alt="">00:35 · Rooftop</button>
+<button data-t="53"><img src="assets/scene53.jpg" alt="">00:53 · Street</button>
+<button data-t="76"><img src="assets/scene76.jpg" alt="">01:16 · Return</button>
+<button data-t="92"><img src="assets/scene92.jpg" alt="">01:32 · Courtyard</button>
+</div></section>
+<section class="explore"><div id="viewer"><div><small>INTERACTIVE RESULTS</small><h2>Explore a scene</h2>
+<select id="scene" aria-label="Scene"><option value="g012">G012</option><option value="street1">Street 1</option><option value="triplot">Triplot</option></select>
+<button data-mode="time" aria-pressed="true">Change time</button>
+<button data-mode="viewpoint" aria-pressed="false">Move camera</button>
+<p id="hint">The camera stays fixed as construction progresses.</p><output id="count">04 / 07</output></div>
+<div><img id="frame" src="assets/g012-time-3.webp" alt="Construction site at a fixed viewpoint"><input type="range" min="0" max="6" value="3" id="step" aria-label="Sampled frame"></div></div>
+<p>Drag the slider to inspect seven rendered frames from each sequence. Switch modes to move the camera while the scene stays frozen at an intermediate time.</p>
+</section><section id="method" class="story"><small>01 / The problem</small><h2>What changed between photographs?</h2>
+<p>A building appears in one photograph and disappears in the next. Did the scene change, or did the camera turn away? With just one photograph per time point, both explanations can fit. World Chronology models a plausible history of the scene and lets you explore it from a new viewpoint.</p>
+<a href="assets/teaser.jpg"><img src="assets/teaser.jpg" loading="lazy" alt="Three construction photographs anchor a time-lapse that can be explored from new viewpoints."></a></section>
+<section class="story"><small>02 / Method</small><h2>One time-lapse, many camera paths</h2>
+<p>We build a time-lapse that passes through each input view. Aggregating geometry across frames helps identify structures that persist as the scene evolves. To render a new view, we select the world state at the requested time and use it to guide camera motion.</p>
+<a href="assets/pipeline.jpg"><img src="assets/pipeline.jpg" loading="lazy" alt="Method diagram showing time-lapse construction and re-rendering of a world state."></a></section>
+<section id="benchmark" class="story"><small>03 / Benchmark</small><h2>WorldChronicle</h2>
+<p>Across 50 scenes, WorldChronicle tests how well a model renders new views at observed times, fills in intermediate moments, and follows camera paths while time advances or stays still.</p>
+<p>Code and benchmark releases are planned. Follow the <a href="https://github.com/ZhongtaoWang/GenerativeWorldChronology">GitHub repository ↗</a> for updates.</p></section>
+</main><footer>Generative World Chronology <a href="#top">Back to top ↑</a></footer>
+<script>
+const video=document.querySelector('video'), chapters=[...document.querySelectorAll('.chapters button')];
+for(const b of chapters)b.onclick=()=>{video.currentTime=Number(b.dataset.t);video.play().catch(()=>video.focus())};
+video.ontimeupdate=()=>{const current=chapters.filter(b=>+b.dataset.t<=video.currentTime).pop();for(const b of chapters)b.setAttribute('aria-current',String(current===b))};
+</script>
+<script>
+const get=id=>document.getElementById(id),scene=get('scene'),step=get('step'),buttons=document.querySelectorAll('#viewer button');
+let mode='time';
+function show(){
+ const n=Number(step.value),label=scene.selectedOptions[0].text;
+ get('frame').src='assets/'+scene.value+'-'+mode+'-'+n+'.webp';
+ get('frame').alt=label+', '+mode+' sample '+(n+1);
+ get('count').textContent='0'+(n+1)+' / 07';
+ get('hint').textContent=mode==='time'?'The camera stays fixed as the scene evolves.':'Time stays fixed as the camera moves.';
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+}
+buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;show()});scene.onchange=step.oninput=show;show();
+</script></body></html>
+
